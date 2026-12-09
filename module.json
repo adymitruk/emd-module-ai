@@ -1,0 +1,23 @@
+{
+  "id": "ai",
+  "name": "AI Chat",
+  "description": "Chat with your Event Model via local Hermes, OpenAI-compatible, Ollama, Anthropic, or Gemini APIs.",
+  "main": "module.js",
+  "dependencies": [],
+  "optionalDependencies": ["edit", "analyzer", "mcp"],
+  "optionalDependencyEffects": {
+    "edit": "Lets AI chat propose or directly apply live changes (add WFL, SLC, PRO, EVT, cards, joins, MAPs) into event-sourced history.",
+    "analyzer": "Lets AI chat run analyze_board to find and help fix Information Correctness issues.",
+    "mcp": "Lets a running local Hermes gateway or Antigravity session inspect and edit this board externally via modules/mcp/server.mjs."
+  },
+  "help": {
+    "summary": "Opens a docked right-side AI assistant drawer next to the live board. Defaults to local Hermes (http://127.0.0.1:8642/v1) and supports OpenAI-compatible, Ollama, Anthropic, and Gemini endpoints.",
+    "details": [
+      "Always read-aware: injects board workflows, slices, lanes, cards, joins, and Event Modeling rules (COM->EVT, 2-slice PRO gear units, single-SVC RMOs).",
+      "Optional +Edit: grants live editing tools in chat; applies edits straight into undoable history unless 'Confirm before editing' is enabled.",
+      "Optional +Analyzer: exposes Information Correctness diagnostics and quick-fix prompts in chat.",
+      "Hermes on this machine: enable API_SERVER_ENABLED=true and API_SERVER_CORS_ORIGINS in ~/.hermes/.env, add modules/mcp/server.mjs under mcp_servers in ~/.hermes/config.yaml, and run `hermes gateway`.",
+      "Antigravity: add `node /path/to/modules/mcp/server.mjs` under mcpServers in your Antigravity mcp_config.json (see the Setup tab inside AI Chat for copyable snippets)."
+    ]
+  }
+}
