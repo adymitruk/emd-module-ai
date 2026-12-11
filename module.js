@@ -393,7 +393,7 @@
       return;
     }
     const s = document.createElement("script");
-    s.src = new URL("core.js?v=mod8", baseUrl).href;
+    s.src = new URL("core.js?v=mod9", baseUrl).href;
     s.dataset.emdAiCore = "1";
     s.onload = () => {
       if (window.emdAiCore) cb(window.emdAiCore);
