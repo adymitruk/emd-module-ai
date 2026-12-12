@@ -159,3 +159,18 @@ test("mock Hermes HTTP endpoint executes multi-turn tool call roundtrip", async 
     await new Promise((r) => server.close(r));
   }
 });
+
+test("local model preset and 5-tier hardware classifier", () => {
+  const localSpec = aiCore.providerSpec("local");
+  assert.equal(localSpec.id, "local");
+  assert.equal(localSpec.requiresApiKey, false);
+  assert.equal(aiCore.LOCAL_MODEL_TIERS.length, 5);
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 4, isMobile: true, userAgent: "iPhone" }), "phone");
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 8, isTablet: true, userAgent: "iPad" }), "tablet");
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 8, cores: 4 }), "older-laptop");
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 32, cores: 12 }), "newer-laptop");
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 8, ramCapped: true, cores: 12 }), "newer-laptop");
+  assert.equal(aiCore.classifyHardwareTier({ ramGb: 128, gpuName: "NVIDIA GB10" }), "workstation");
+  assert.equal(aiCore.classifyHardwareTier({ gpuName: "Asus Ascent GX10" }), "workstation");
+  assert.equal(aiCore.recommendedModelForTier("workstation").tag, "qwen2.5:72b");
+});

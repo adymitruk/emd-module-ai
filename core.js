@@ -14,6 +14,15 @@
       requiresApiKey: false,
       supportsMcpOption: true,
     },
+    local: {
+      id: "local",
+      label: "Local Model (Ollama)",
+      format: "openai",
+      endpoint: "http://127.0.0.1:11434/v1/chat/completions",
+      model: "qwen2.5:7b",
+      requiresApiKey: false,
+      supportsMcpOption: false,
+    },
     openai: {
       id: "openai",
       label: "OpenAI-Compatible",
@@ -597,10 +606,120 @@
     };
   }
 
+  const LOCAL_MODEL_TIERS = [
+    {
+      id: "phone",
+      label: "Phone",
+      hardware: "4-8 GB RAM · Mobile SoC",
+      description: "Compact 1B-1.5B models for smartphones and lightweight edge runtimes.",
+      models: [
+        { tag: "qwen2.5:1.5b", label: "Qwen 2.5 1.5B", size: "~1.0 GB", minRamGb: 4, recommended: true, note: "Best compact JSON & instruction following" },
+        { tag: "llama3.2:1b", label: "Llama 3.2 1B", size: "~1.3 GB", minRamGb: 4, recommended: false, note: "Ultra-light Meta model for mobile" },
+        { tag: "gemma3:1b", label: "Gemma 3 1B", size: "~0.8 GB", minRamGb: 4, recommended: false, note: "Smallest Google Gemma 3 footprint" },
+      ],
+    },
+    {
+      id: "tablet",
+      label: "Tablet",
+      hardware: "6-12 GB RAM · Apple M-series iPad / Surface",
+      description: "Balanced 3B-class models for tablets and fanless ultrabooks.",
+      models: [
+        { tag: "qwen2.5:3b", label: "Qwen 2.5 3B", size: "~1.9 GB", minRamGb: 6, recommended: true, note: "Strong 3B schema & EMD Q&A balance" },
+        { tag: "llama3.2:3b", label: "Llama 3.2 3B", size: "~2.0 GB", minRamGb: 6, recommended: false, note: "Fast general reasoning on 8 GB" },
+        { tag: "phi4-mini", label: "Phi-4 Mini (3.8B)", size: "~2.5 GB", minRamGb: 8, recommended: false, note: "Crisp logic & structured analysis" },
+      ],
+    },
+    {
+      id: "older-laptop",
+      label: "Older Laptop",
+      hardware: "8-16 GB RAM · CPU or entry GPU",
+      description: "Reliable 7B-8B quantized models for older laptops and standard 8-16 GB desktops.",
+      models: [
+        { tag: "qwen2.5:7b", label: "Qwen 2.5 7B", size: "~4.7 GB", minRamGb: 8, recommended: true, note: "Dependable tool calling, JSON & EMD reasoning" },
+        { tag: "llama3.1:8b", label: "Llama 3.1 8B", size: "~4.9 GB", minRamGb: 8, recommended: false, note: "All-rounder with 128K context window" },
+        { tag: "gemma3:4b", label: "Gemma 3 4B", size: "~3.3 GB", minRamGb: 8, recommended: false, note: "Quick CPU-friendly fallback on 8 GB RAM" },
+      ],
+    },
+    {
+      id: "newer-laptop",
+      label: "Newer Laptop",
+      hardware: "16-64 GB RAM / Unified Memory · M1-M4 Pro / RTX",
+      description: "12B-32B coding and reasoning models for modern pro laptops and workstations.",
+      models: [
+        { tag: "qwen2.5:14b", label: "Qwen 2.5 14B", size: "~9.0 GB", minRamGb: 16, recommended: true, note: "Sharp multi-step schema & IC verification" },
+        { tag: "qwen3:14b", label: "Qwen 3 14B", size: "~9.3 GB", minRamGb: 16, recommended: false, note: "Hybrid thinking + fast tool execution" },
+        { tag: "qwen2.5-coder:14b", label: "Qwen 2.5 Coder 14B", size: "~9.0 GB", minRamGb: 16, recommended: false, note: "Tuned for structured EMD & AST edits" },
+        { tag: "gemma3:12b", label: "Gemma 3 12B", size: "~8.1 GB", minRamGb: 16, recommended: false, note: "Google 12B strong general synthesis" },
+        { tag: "qwen2.5:32b", label: "Qwen 2.5 32B", size: "~20 GB", minRamGb: 32, recommended: false, note: "High-accuracy fit on 32-64 GB machines" },
+      ],
+    },
+    {
+      id: "workstation",
+      label: "AI Workstation (Asus Ascent GX10)",
+      hardware: "96-128+ GB Unified Memory · NVIDIA GB10 / Ultra",
+      description: "Large 70B+ dense & MoE models for desktop AI supercomputers like Asus Ascent GX10 (128 GB unified memory).",
+      models: [
+        { tag: "qwen2.5:72b", label: "Qwen 2.5 72B", size: "~47 GB", minRamGb: 64, recommended: true, note: "Flagship dense accuracy for full-board modeling" },
+        { tag: "qwen3:32b", label: "Qwen 3 32B", size: "~20 GB", minRamGb: 32, recommended: false, note: "Very fast daily driver with high accuracy on GX10" },
+        { tag: "llama3.3:70b", label: "Llama 3.3 70B", size: "~43 GB", minRamGb: 64, recommended: false, note: "Strong tool calling & domain synthesis" },
+        { tag: "deepseek-r1:70b", label: "DeepSeek-R1 70B", size: "~43 GB", minRamGb: 64, recommended: false, note: "Deep architectural & invariant analysis" },
+        { tag: "qwen3:235b-a22b", label: "Qwen 3 235B-A22B", size: "~142 GB", minRamGb: 128, recommended: false, note: "MoE frontier scale (Q3/Q4 fits 128 GB GX10)" },
+      ],
+    },
+  ];
+
+  function classifyHardwareTier(hw) {
+    const info = hw || {};
+    const ramGb = Number(info.ramGb || 0);
+    const vramGb = Number(info.vramGb || 0);
+    const cores = Number(info.cores || 0);
+    const gpu = String(info.gpuName || "");
+    const ua = String(info.userAgent || "");
+    const ramCapped = !!info.ramCapped;
+
+    if (
+      ramGb >= 96 ||
+      vramGb >= 64 ||
+      /gb10|gx10|ascent|grace|blackwell|a100|h100|m[234]\s*ultra/i.test(gpu)
+    ) {
+      return "workstation";
+    }
+    if (info.isMobile || (/android|iphone|ipod/i.test(ua) && !/ipad|tablet/i.test(ua))) {
+      return "phone";
+    }
+    if (info.isTablet || /ipad|tablet/i.test(ua)) {
+      return "tablet";
+    }
+    if (ramGb > 0 && ramGb <= 4) return "phone";
+    if (ramGb > 4 && ramGb <= 6) return "tablet";
+    if (
+      ramGb >= 16 ||
+      vramGb >= 10 ||
+      (ramCapped && cores >= 10) ||
+      /rtx\s*[345]\d{3}|radeon\s*rx\s*[6789]|apple\s*m[1-9]\s*(pro|max|ultra)/i.test(gpu)
+    ) {
+      return "newer-laptop";
+    }
+    return "older-laptop";
+  }
+
+  function localTierSpec(tierId) {
+    return LOCAL_MODEL_TIERS.find((t) => t.id === tierId) || LOCAL_MODEL_TIERS[2];
+  }
+
+  function recommendedModelForTier(tierId) {
+    const tier = localTierSpec(tierId);
+    return tier.models.find((m) => m.recommended) || tier.models[0];
+  }
+
   const exported = {
     PROVIDERS,
+    LOCAL_MODEL_TIERS,
     defaultConfig,
     providerSpec,
+    classifyHardwareTier,
+    localTierSpec,
+    recommendedModelForTier,
     isEditToolName,
     isAnalyzerToolName,
     buildToolDefinitions,

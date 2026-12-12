@@ -320,10 +320,153 @@
       border-color: #475569;
       color: #94a3b8;
     }
-    :root[data-theme-resolved="dark"] .emd-ai-cap.is-on {
+    .emd-ai-cap.is-on {
       border-color: #10b981;
       background: #064e3b;
       color: #a7f3d0;
+    }
+    .emd-ai-local-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .emd-ai-local-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font: 700 0.7rem/1.2 system-ui, sans-serif;
+      color: #1e293b;
+    }
+    .emd-ai-local-hw {
+      font: 500 0.67rem/1.35 system-ui, sans-serif;
+      color: #475569;
+    }
+    .emd-ai-local-tiers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .emd-ai-tier-btn {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #f8fafc;
+      color: #334155;
+      font: 600 0.65rem/1.1 system-ui, sans-serif;
+      padding: 0.24rem 0.42rem;
+      cursor: pointer;
+    }
+    .emd-ai-tier-btn.is-active {
+      border-color: #2563eb;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .emd-ai-tier-btn.is-rec::after {
+      content: " ★";
+      color: #059669;
+    }
+    .emd-ai-local-models {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .emd-ai-local-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      background: #f8fafc;
+      padding: 0.38rem 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+    .emd-ai-local-card.is-selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .emd-ai-local-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      font: 700 0.7rem/1.2 system-ui, sans-serif;
+      color: #0f172a;
+    }
+    .emd-ai-local-meta {
+      font: 500 0.64rem/1.25 system-ui, sans-serif;
+      color: #64748b;
+    }
+    .emd-ai-local-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .emd-ai-badge {
+      display: inline-block;
+      border-radius: 3px;
+      padding: 0.1rem 0.32rem;
+      font: 600 0.6rem/1.1 system-ui, sans-serif;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .emd-ai-badge.is-rec {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .emd-ai-badge.is-inst {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .emd-ai-local-status {
+      font: 500 0.65rem/1.3 ui-monospace, monospace;
+      color: #334155;
+      background: #f1f5f9;
+      border-radius: 4px;
+      padding: 0.28rem 0.4rem;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-local-box {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-local-hdr,
+    :root[data-theme-resolved="dark"] .emd-ai-local-card-top {
+      color: #f1f5f9;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-local-hw,
+    :root[data-theme-resolved="dark"] .emd-ai-local-meta {
+      color: #94a3b8;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-tier-btn,
+    :root[data-theme-resolved="dark"] .emd-ai-local-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-tier-btn.is-active,
+    :root[data-theme-resolved="dark"] .emd-ai-local-card.is-selected {
+      border-color: #60a5fa;
+      background: #1e3a5f;
+      color: #ffffff;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-badge {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-badge.is-rec {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-badge.is-inst {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+    :root[data-theme-resolved="dark"] .emd-ai-local-status {
+      background: #1e293b;
+      color: #cbd5e1;
     }
     :root[data-theme-resolved="dark"] .emd-ai-field,
     :root[data-theme-resolved="dark"] .emd-ai-chk {
@@ -393,7 +536,7 @@
       return;
     }
     const s = document.createElement("script");
-    s.src = new URL("core.js?v=mod9", baseUrl).href;
+    s.src = new URL("core.js?v=mod10", baseUrl).href;
     s.dataset.emdAiCore = "1";
     s.onload = () => {
       if (window.emdAiCore) cb(window.emdAiCore);
@@ -939,6 +1082,7 @@
       epInput.value = spec.endpoint;
       modelInput.value = spec.model;
       saveConfig(session.config);
+      renderLocalSection();
     });
     epInput.addEventListener("input", () => {
       session.config.endpoint = epInput.value;
@@ -947,6 +1091,7 @@
     modelInput.addEventListener("input", () => {
       session.config.model = modelInput.value;
       saveConfig(session.config);
+      renderLocalSection();
     });
     keyInput.addEventListener("input", () => {
       session.config.apiKey = keyInput.value;
@@ -961,13 +1106,304 @@
       saveConfig(session.config);
     });
 
+    function detectBrowserHardware() {
+      const nav = typeof navigator !== "undefined" ? navigator : {};
+      const ramRaw = Number(nav.deviceMemory || 0);
+      const cores = Number(nav.hardwareConcurrency || 0);
+      const ua = String(nav.userAgent || "");
+      let gpuName = "";
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          gpuName = dbg
+            ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "")
+            : String(gl.getParameter(gl.RENDERER) || "");
+        }
+      } catch {}
+      const info = {
+        ramGb: ramRaw || null,
+        ramCapped: ramRaw === 8,
+        vramGb: null,
+        cores: cores || null,
+        gpuName,
+        userAgent: ua,
+      };
+      const recommendedTier = core.classifyHardwareTier(info);
+      return { info, recommendedTier };
+    }
+
+    const localBox = document.createElement("div");
+    localBox.className = "emd-ai-local-box";
+    let hwScan = detectBrowserHardware();
+    let activeTierId = hwScan.recommendedTier;
+    let ollamaOnline = null;
+    let installedTags = new Set();
+    let localStatusMsg = "";
+    let localPullBusy = false;
+
+    function ollamaRootUrl() {
+      try {
+        const u = new URL(epInput.value.trim() || "http://127.0.0.1:11434/v1/chat/completions");
+        return u.origin;
+      } catch {
+        return "http://127.0.0.1:11434";
+      }
+    }
+
+    function applyLocalModelSelection(tag) {
+      session.config.provider = "local";
+      session.config.endpoint = ollamaRootUrl() + "/v1/chat/completions";
+      session.config.model = tag;
+      session.config.apiKey = "";
+      provSelect.value = "local";
+      epInput.value = session.config.endpoint;
+      modelInput.value = tag;
+      keyInput.value = "";
+      saveConfig(session.config);
+      renderLocalSection();
+    }
+
+    async function probeOllamaTags() {
+      const root = ollamaRootUrl();
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 2200) : null;
+        const resp = await fetch(`${root}/api/tags`, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const next = new Set();
+        for (const m of data.models || []) {
+          if (m && m.name) next.add(String(m.name));
+        }
+        installedTags = next;
+        ollamaOnline = true;
+      } catch (err) {
+        ollamaOnline = false;
+        installedTags = new Set();
+        localStatusMsg = `Ollama offline (${err.message || "unreachable"}). Run "ollama serve" with OLLAMA_ORIGINS="*" or copy a pull command below.`;
+      }
+      renderLocalSection();
+    }
+
+    async function pullAndUseOllamaModel(tag) {
+      if (localPullBusy) return;
+      localPullBusy = true;
+      localStatusMsg = `Pulling ${tag} from ${ollamaRootUrl()}...`;
+      applyLocalModelSelection(tag);
+      try {
+        const resp = await fetch(`${ollamaRootUrl()}/api/pull`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: tag, stream: true }),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        if (resp.body && resp.body.getReader) {
+          const reader = resp.body.getReader();
+          const dec = new TextDecoder();
+          let buf = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              try {
+                const pkt = JSON.parse(trimmed);
+                if (pkt.error) throw new Error(pkt.error);
+                if (pkt.total && pkt.completed != null) {
+                  const pct = Math.min(100, Math.round((pkt.completed / pkt.total) * 100));
+                  localStatusMsg = `${pkt.status || "pulling"} ${tag}: ${pct}%`;
+                } else if (pkt.status) {
+                  localStatusMsg = `${pkt.status} (${tag})`;
+                }
+                const st = localBox.querySelector(".emd-ai-local-status");
+                if (st) st.textContent = localStatusMsg;
+              } catch {}
+            }
+          }
+        }
+        ollamaOnline = true;
+        installedTags.add(tag);
+        localStatusMsg = `Ready: ${tag} downloaded and selected.`;
+      } catch (err) {
+        localStatusMsg = `Download failed (${err.message || err}). Run: ollama pull ${tag}`;
+      } finally {
+        localPullBusy = false;
+        await probeOllamaTags();
+      }
+    }
+
+    function renderLocalSection() {
+      localBox.innerHTML = "";
+      const hdr = document.createElement("div");
+      hdr.className = "emd-ai-local-hdr";
+      const recTier = core.localTierSpec(hwScan.recommendedTier);
+      const recModel = core.recommendedModelForTier(hwScan.recommendedTier);
+      const title = document.createElement("span");
+      title.textContent = `Local Models (${ollamaOnline === true ? "Ollama Ready" : ollamaOnline === false ? "Ollama Offline" : "Checking Ollama..."})`;
+      const btnRow = document.createElement("span");
+      btnRow.style.display = "inline-flex";
+      btnRow.style.gap = "0.25rem";
+      const scanBtn = document.createElement("button");
+      scanBtn.type = "button";
+      scanBtn.className = "emd-ai-mini-btn";
+      scanBtn.textContent = "Scan";
+      scanBtn.onclick = () => {
+        hwScan = detectBrowserHardware();
+        activeTierId = hwScan.recommendedTier;
+        probeOllamaTags();
+      };
+      const refBtn = document.createElement("button");
+      refBtn.type = "button";
+      refBtn.className = "emd-ai-mini-btn";
+      refBtn.textContent = "Check Ollama";
+      refBtn.onclick = () => probeOllamaTags();
+      btnRow.append(scanBtn, refBtn);
+      hdr.append(title, btnRow);
+
+      const hwLine = document.createElement("div");
+      hwLine.className = "emd-ai-local-hw";
+      const ramDesc = hwScan.info.ramGb
+        ? `${hwScan.info.ramGb} GB${hwScan.info.ramCapped ? "+" : ""} browser RAM`
+        : "RAM hidden by browser";
+      const coreDesc = hwScan.info.cores ? `${hwScan.info.cores} CPU threads` : "CPU unknown";
+      const gpuDesc = hwScan.info.gpuName ? ` · ${hwScan.info.gpuName}` : "";
+      hwLine.textContent = `Machine: ${ramDesc}, ${coreDesc}${gpuDesc}. Suggested tier: ${recTier.label} (${recModel.tag}).`;
+
+      const tiersRow = document.createElement("div");
+      tiersRow.className = "emd-ai-local-tiers";
+      for (const t of core.LOCAL_MODEL_TIERS) {
+        const tb = document.createElement("button");
+        tb.type = "button";
+        tb.className =
+          "emd-ai-tier-btn" +
+          (t.id === activeTierId ? " is-active" : "") +
+          (t.id === hwScan.recommendedTier ? " is-rec" : "");
+        tb.textContent = t.label.replace(/\s*\(.*?\)/, "");
+        tb.title = `${t.label} (${t.hardware})`;
+        tb.onclick = () => {
+          activeTierId = t.id;
+          renderLocalSection();
+        };
+        tiersRow.appendChild(tb);
+      }
+
+      const tier = core.localTierSpec(activeTierId);
+      const tierInfo = document.createElement("div");
+      tierInfo.className = "emd-ai-local-hw";
+      tierInfo.textContent = `${tier.label} · ${tier.hardware} — ${tier.description}`;
+
+      const modelsList = document.createElement("div");
+      modelsList.className = "emd-ai-local-models";
+      for (const m of tier.models) {
+        const isInstalled =
+          installedTags.has(m.tag) || installedTags.has(`${m.tag}:latest`);
+        const isSelected =
+          (session.config.provider === "local" || session.config.provider === "ollama") &&
+          session.config.model === m.tag;
+        const card = document.createElement("div");
+        card.className = "emd-ai-local-card" + (isSelected ? " is-selected" : "");
+
+        const top = document.createElement("div");
+        top.className = "emd-ai-local-card-top";
+        const nameEl = document.createElement("span");
+        nameEl.textContent = `${m.label} (${m.tag})`;
+        const badges = document.createElement("span");
+        badges.style.display = "inline-flex";
+        badges.style.gap = "0.2rem";
+        const sz = document.createElement("span");
+        sz.className = "emd-ai-badge";
+        sz.textContent = `${m.size} · ${m.minRamGb}GB+`;
+        badges.appendChild(sz);
+        if (m.recommended) {
+          const rb = document.createElement("span");
+          rb.className = "emd-ai-badge is-rec";
+          rb.textContent = "Recommended";
+          badges.appendChild(rb);
+        }
+        if (isInstalled) {
+          const ib = document.createElement("span");
+          ib.className = "emd-ai-badge is-inst";
+          ib.textContent = "Installed";
+          badges.appendChild(ib);
+        }
+        top.append(nameEl, badges);
+
+        const meta = document.createElement("div");
+        meta.className = "emd-ai-local-meta";
+        meta.textContent = m.note;
+
+        const actions = document.createElement("div");
+        actions.className = "emd-ai-local-actions";
+        if (isInstalled) {
+          const useBtn = document.createElement("button");
+          useBtn.type = "button";
+          useBtn.className = "emd-ai-mini-btn" + (isSelected ? " is-active" : "");
+          useBtn.textContent = isSelected ? "Using" : "Use Model";
+          useBtn.onclick = () => {
+            localStatusMsg = `Selected installed model ${m.tag}.`;
+            applyLocalModelSelection(m.tag);
+          };
+          actions.appendChild(useBtn);
+        } else {
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "emd-ai-mini-btn";
+          dlBtn.disabled = localPullBusy;
+          dlBtn.textContent =
+            localPullBusy && session.config.model === m.tag ? "Downloading..." : "Download & Use";
+          dlBtn.onclick = () => pullAndUseOllamaModel(m.tag);
+          const useAnyway = document.createElement("button");
+          useAnyway.type = "button";
+          useAnyway.className = "emd-ai-mini-btn";
+          useAnyway.textContent = "Select";
+          useAnyway.onclick = () => {
+            localStatusMsg = `Selected ${m.tag} (run "ollama pull ${m.tag}" if not cached).`;
+            applyLocalModelSelection(m.tag);
+          };
+          actions.append(dlBtn, useAnyway);
+        }
+        const copyCli = document.createElement("button");
+        copyCli.type = "button";
+        copyCli.className = "emd-ai-mini-btn";
+        copyCli.textContent = "Copy CLI";
+        copyCli.onclick = () => {
+          navigator.clipboard?.writeText(`ollama pull ${m.tag}`).catch(() => {});
+          copyCli.textContent = "Copied";
+          setTimeout(() => {
+            copyCli.textContent = "Copy CLI";
+          }, 1200);
+        };
+        actions.appendChild(copyCli);
+
+        card.append(top, meta, actions);
+        modelsList.appendChild(card);
+      }
+
+      localBox.append(hdr, hwLine, tiersRow, tierInfo, modelsList);
+      if (localStatusMsg) {
+        const st = document.createElement("div");
+        st.className = "emd-ai-local-status";
+        st.textContent = localStatusMsg;
+        localBox.appendChild(st);
+      }
+    }
+    renderLocalSection();
+
     cfgPanel.append(
       makeField("Backend Preset", provSelect),
       makeField("Endpoint URL", epInput),
       makeField("Model", modelInput),
       makeField("API Key / Token", keyInput),
       confirmLabel,
-      hermesMcpLabel
+      hermesMcpLabel,
+      localBox
     );
 
     const chipsBar = document.createElement("div");
@@ -997,6 +1433,10 @@
       setupBtn.classList.toggle("is-active", isSetup);
       cfgBtn.classList.toggle("is-active", isCfg);
       if (isSetup) renderSetupSnippets();
+      if (isCfg) {
+        renderLocalSection();
+        probeOllamaTags();
+      }
     };
     setupBtn.addEventListener("click", () => toggleSubpanel("setup"));
     cfgBtn.addEventListener("click", () => toggleSubpanel("settings"));
